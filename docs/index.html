@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which content pages should an editor review first? A client-held-out ranking study</title>
+<meta name="description" content="A refresh-priority ranking for content editors, validated on unseen clients: model vs baseline, leakage audit, limitations and an action playbook.">
+<style>
+  :root{--ink:#17202b;--muted:#5b6675;--line:#e3e7ee;--accent:#2f6db5;--soft:#f5f7fa;--warn:#a85a12}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;color:var(--ink);background:#fff;font:18px/1.65 Georgia,"Source Serif 4","Times New Roman",serif}
+  main{max-width:780px;margin:0 auto;padding:48px 22px 80px}
+  header{border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:28px}
+  .kicker{font:600 12px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  h1{font-size:30px;line-height:1.25;margin:0 0 12px;letter-spacing:-.01em}
+  .byline{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted);margin:0}
+  h2{font:700 22px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;margin:44px 0 10px;padding-top:6px}
+  h2 .n{color:var(--accent);margin-right:8px}
+  h3{font:600 17px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;margin:26px 0 6px}
+  p{margin:0 0 14px}
+  ul,ol{margin:0 0 14px;padding-left:22px}
+  li{margin:4px 0}
+  .abstract{background:var(--soft);border-left:4px solid var(--accent);padding:16px 20px;border-radius:0 8px 8px 0}
+  .abstract p{margin:0}
+  .abstract b{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:6px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+  .stat{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  .stat .v{font-size:26px;font-weight:700;line-height:1.1}
+  .stat .l{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+  table{width:100%;border-collapse:collapse;margin:8px 0 18px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-weight:600;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.hl td{background:#eef4fb;font-weight:600}
+  .tablewrap{overflow-x:auto}
+  figure{margin:22px 0}
+  figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figcaption{font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted);margin-top:8px}
+  figcaption b{color:var(--ink)}
+  .note{border:1px solid #f0d9bf;background:#fdf7ef;border-radius:8px;padding:12px 16px;font-size:16px}
+  .note b{color:var(--warn)}
+  code{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+  a{color:var(--accent)}
+  footer{margin-top:52px;border-top:1px solid var(--line);padding-top:18px;font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
+  nav.toc{font:14px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted);margin:18px 0 0}
+  nav.toc a{color:var(--muted);text-decoration:none;margin-right:12px;white-space:nowrap}
+  nav.toc a:hover{color:var(--accent)}
+  @media (max-width:560px){body{font-size:17px}h1{font-size:25px}main{padding-top:30px}}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="kicker">FlyRank ML Internship · Lane 2: Refresh / Content Opportunity Scoring</p>
+  <h1>Which content pages should an editor review first? A ranking study validated on unseen clients</h1>
+  <p class="byline">Shankar Angadi · Machine Learning track</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#abstract">Abstract</a><a href="#problem">Problem</a><a href="#data">Data</a><a href="#method">Methodology</a><a href="#results">Results</a><a href="#limits">Limitations</a><a href="#recs">Recommendations</a><a href="#repro">Reproducibility</a><a href="#credit">Data credit</a>
+  </nav>
+</header>
+
+<section id="abstract" class="abstract" aria-label="Abstract">
+  <p><b>Abstract</b>
+  Content teams can review only a few dozen pages a month, but in our data more than half of all pages show falling search impressions, so the real question is which pages to look at first. Using 30,000 pseudonymized content pages from 32 clients, I ranked pages by a logistic-regression score for "impressions fell more than 20% over the last 30 days" and compared it with a transparent hand-written rule, testing only on clients the model never saw in training. On those held-out clients, the model's top 50 pages were declining about 82% of the time (fold range 70–92%), against 54% for a random list and 47% for the rule. A leakage audit shows that most of this skill comes from 90-day traffic features that overlap the label's time window, so the ranking describes pages declining <em>now</em> rather than forecasting future decline. The output is a decision-support review queue with reason codes, suggested actions and a no-go list, not an automated system and not evidence that refreshing a page causes recovery.</p>
+</section>
+
+<div class="stats">
+  <div class="stat"><div class="v">30,000</div><div class="l">content pages, 32 pseudonymized clients</div></div>
+  <div class="stat"><div class="v">82%</div><div class="l">precision@50 on unseen clients (model)</div></div>
+  <div class="stat"><div class="v">47%</div><div class="l">precision@50 for the hand-written rule</div></div>
+  <div class="stat"><div class="v">54%</div><div class="l">base rate: a random list of pages</div></div>
+</div>
+
+<h2 id="problem"><span class="n">1</span>Introduction / problem</h2>
+<p>Picture an editor responsible for a client site with thousands of articles. Search Console shows that many of them are losing visibility. The editor has about 50 hours this month. Which 50 pages should they open?</p>
+<p>A plain filter does not answer that. In this data, 54% of all pages meet the "declining" definition, and a sensible rule ("visible on Google page 1–2, with real demand") still flags over 15,000 pages. The problem is <b>ranking</b>, not flagging: only the top of the list is ever read, so the quality of the top 50 is what matters.</p>
+<p>This study asks: <em>can a simple, explainable model order pages so that the top of the review queue is clearly better than a random list and a hand-written rule, on clients it has never seen?</em> And, just as importantly, <em>what exactly is that model picking up?</em></p>
+
+<h2 id="data"><span class="n">2</span>Data</h2>
+<ul>
+  <li><b>Source:</b> the FlyRank ML Internship starter release, <code>content_refresh_anonymized.csv</code>: 30,000 rows × 44 columns, one row per content page, 32 pseudonymized clients. Client and page identifiers are random hashes; no URLs, titles, client names or search queries are included.</li>
+  <li><b>Time window:</b> all metrics are aggregated over one trailing 90-day window. Two 30-day sub-windows (the most recent 30 days and the 30 days before) are provided for trend comparison.</li>
+  <li><b>Unit of analysis:</b> one page. The ranked queue is a list of these rows.</li>
+  <li><b>Excluded:</b> the trend columns and both 30-day sub-window columns (the label is computed from them), identifiers (used only to split data by client), tier columns that only re-bucket raw features, and the generation-provider fields (not a content property an editor can act on).</li>
+  <li><b>Data gotchas handled:</b> rate columns are ×100 percentages; an average position of 0 means "no data" and was treated as missing; missing values follow content type, so imputation adds explicit "was missing" flags rather than silently filling zeros.</li>
+  <li><b>Warehouse release:</b> a data contract for the larger ~79M-row daily warehouse (features from 1–15 March 2026, label from 16–31 March, final month sealed) was designed and is the planned next step; the results below use the starter release.</li>
+</ul>
+
+<h2 id="method"><span class="n">3</span>Methodology</h2>
+<h3>Label (proxy)</h3>
+<p><code>declining = 1</code> when a page's impressions in the last 30 days are more than 20% below the previous 30 days. This is an <b>observed</b> outcome with a <b>defined</b> threshold: a stand-in for "losing search visibility", not for "needs a refresh". Base rate: 54.2%.</p>
+<h3>Features</h3>
+<p>13 numeric and 2 categorical features: log impressions, clicks and sessions (90 days), CTR, average position, days with impressions and with sessions, content age, days since last update, word count, engagement rate, keyword search volume and competition, content type and search intent. Median imputation with missing-value indicators; standardised inputs.</p>
+<h3>Baseline</h3>
+<p>Before modelling, two signals were checked with bucket tables. <b>Staleness</b> came out <em>mixed</em>: decline rises from 51% (updated in the last 30 days, n = 20,480) to 61% (91–180 days, n = 9,171), then falls to 47% beyond 180 days (n = 174, too small to trust). <b>Keyword search volume</b> came out <em>opposite</em> to the intuition: bigger keywords decline <em>less</em> (63% → 43%), so the rule does not use it. The rule: a page that has not been updated for 90+ days, ranks in positions 4–20 and has 300+ impressions is scored by <code>log(1 + impressions) × days since update / 90</code>, with reason code <code>stale_visible_page</code> and action <code>refresh</code>.</p>
+<h3>Model</h3>
+<p>Logistic regression, chosen because each feature gets one readable weight. Random forest and gradient boosting were trained as challengers and would only replace it if clearly better. The predicted probability is used as the ranking score.</p>
+<h3>Validation design</h3>
+<p><b>5-fold cross-validation grouped by client.</b> Every page of a client sits in exactly one test fold, so all reported scores come from clients unseen in training. Decline rates differ widely between clients (0% to 94%), so a random split would let a model score well by recognising clients. The baseline rule is scored on exactly the same folds. Main metric: <b>precision@50</b> (share of the top 50 that are truly declining), reported next to the base rate, with ROC-AUC and average precision as secondary metrics. Seeds are fixed.</p>
+<h3>Leakage checks</h3>
+<ul>
+  <li>Label-derived columns: a test that deliberately adds the 30-day impression columns, to confirm the evaluation harness detects leakage.</li>
+  <li>Overlapping windows: a re-run using only features that do not overlap the label's time window.</li>
+  <li>Product flags or existing scores: none are present or used.</li>
+</ul>
+
+<h2 id="results"><span class="n">4</span>Results</h2>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Method (same 5 client-grouped folds)</th><th class="num">precision@50</th><th class="num">precision@100</th><th class="num">ROC-AUC</th><th class="num">p@50 range</th></tr></thead>
+  <tbody>
+    <tr><td>Random list (base rate)</td><td class="num">0.544</td><td class="num">0.544</td><td class="num">0.500</td><td class="num">0.38–0.65</td></tr>
+    <tr><td>Baseline rule (<code>stale_visible_page</code>)</td><td class="num">0.472</td><td class="num">0.502</td><td class="num">0.519</td><td class="num">0.36–0.62</td></tr>
+    <tr class="hl"><td>Logistic regression (kept)</td><td class="num">0.816</td><td class="num">0.802</td><td class="num">0.658</td><td class="num">0.70–0.92</td></tr>
+    <tr><td>Random forest</td><td class="num">0.768</td><td class="num">0.784</td><td class="num">0.669</td><td class="num">0.64–0.86</td></tr>
+    <tr><td>Gradient boosting</td><td class="num">0.800</td><td class="num">0.768</td><td class="num">0.665</td><td class="num">0.76–0.90</td></tr>
+  </tbody>
+</table>
+</div>
+<figure>
+  <img src="paper-assets/model_vs_baseline.png" alt="Left: precision at 50 on unseen clients for a random list (54%), the baseline rule (47%), logistic regression (82%), random forest (77%) and gradient boosting (80%). Right: the same model under a random split (85%), a client-grouped split (82%), with leaked label-window columns (100%), and with only window-free features (55%), against a 54% base rate.">
+  <figcaption><b>The model beats the rule by about 35 points at the top of the list, but the validation audit shows where that skill comes from.</b> With only features that do not overlap the label window, precision@50 falls to 55%, essentially the base rate.</figcaption>
+</figure>
+<h3>What the model leans on</h3>
+<p>The two largest weights point in opposite directions: more impressions raise the score and more clicks lower it. In plain terms, <b>pages that Google shows often but people rarely click</b> were most often in the declining group. Pages with no position data score low, mostly because their data is thin. Staleness carries only a small weight, consistent with the mixed signal check.</p>
+<h3>Validation audit</h3>
+<ul>
+  <li><b>Random vs grouped split:</b> 0.852 vs 0.816 precision@50 (ROC-AUC 0.713 vs 0.658). The gap is the model recognising clients it had already seen.</li>
+  <li><b>Deliberate leak:</b> adding the 30-day impression columns pushed precision@50 to 1.00 and ROC-AUC to 0.91, which confirms the harness catches leakage. Those columns are not in the model.</li>
+  <li><b>Overlapping windows:</b> using only features that do not overlap the label window, precision@50 falls to 0.552 and ROC-AUC to 0.532. Most of the measured skill comes from concurrent traffic features.</li>
+</ul>
+<h3>Where it fails</h3>
+<p>The highest-scored pages that were <em>not</em> declining were page-1 pages with thousands of impressions and a CTR of about 0%. The model reads "seen a lot, never clicked" as decline, although these pages were stable or rising. The largest real losses (top-5 pages that lost 65k–98k impressions in 30 days) were scored <em>low</em>, because "big, well-ranked page" is usually a safe sign. Precision@50 counts every page equally and hides this, which motivated the priority weighting in the playbook below.</p>
+<figure>
+  <img src="paper-assets/decay_refresh_insight.png" alt="Share of pages declining by content age: 63% at 90 to 180 days, 59% at 181 to 270, 47% at 271 to 365, 42% at 366 to 545, and 83% for 545 plus days with only 110 pages. By days since update: 51% at 0 to 30, 59% at 31 to 90, 61% at 91 to 180, 47% at 181 plus with 174 pages.">
+  <figcaption><b>Observed in this snapshot: younger pages decline more often than year-old pages, and decline rises with time since the last update up to about six months.</b> Buckets with small n (545+ days, 181+ days since update) are shown but not interpreted.</figcaption>
+</figure>
+
+<h2 id="limits"><span class="n">5</span>Limitations &amp; honest framing</h2>
+<ul>
+  <li><b>Not a forecast.</b> The label and the strongest features share the same time window. The ranking identifies pages that are declining now; it has not been shown to predict future decline. The warehouse before/after design is the fix.</li>
+  <li><b>Not causal.</b> No experiment was run. Nothing here shows that refreshing a page restores traffic.</li>
+  <li><b>Proxy label.</b> A 20% drop in impressions can come from seasonality, a search-engine update, a competitor or a tracking change, not only from content quality.</li>
+  <li><b>One snapshot, 32 clients.</b> Fold results range from 0.70 to 0.92; one large client makes up an entire fold. Read the headline as "around 0.8, give or take 0.1".</li>
+  <li><b>Metric blind spot.</b> Precision@50 treats a small page and a 500k-impression page as equal; the biggest losses are under-ranked by the score alone.</li>
+  <li><b>Concentration.</b> The model's top 50 comes from only five clients; a real queue should cap pages per client.</li>
+</ul>
+
+<h2 id="recs"><span class="n">6</span>Ranked recommendations (action playbook)</h2>
+<p>For the review queue, pages are ordered by <b>priority = score × log(1 + impressions)</b>. This lowers precision@50 from 0.80 to 0.70, but the top 50 then holds <b>2.5%</b> of all impressions lost in the last 30 days instead of 0.6%. The top 50 is only 0.17% of the pages, and the share of lost impressions it holds is about 15× what a random list gets. With 50 editor hours, about 35 of the top 50 are truly declining, versus about 27 for a random list.</p>
+<ol>
+  <li><b>Fix CTR first</b> (<code>low_ctr_high_visibility</code>: 1,000+ impressions, CTR under 0.05%). Rewrite titles and meta descriptions on highly visible, rarely clicked pages. Cheap to try and easy to measure. 43 of the top 50.</li>
+  <li><b>Protect page-1 pages at risk</b> (<code>page_one_decay_risk</code>: position 1–10, score ≥ 0.6). Make small fixes, update facts and strengthen internal links, with sign-off before touching top-3 pages. 7 of the top 50.</li>
+  <li><b>Refresh striking-distance and stale visible pages</b> (positions 11–20, or not updated for 90+ days while ranking on page 1–2).</li>
+  <li><b>Expand thin visible pages</b> (under 1,000 words with 300+ impressions).</li>
+  <li><b>Prune review, human only</b> (under 50 impressions and no clicks). Merge or remove only after manual review.</li>
+</ol>
+<figure>
+  <img src="paper-assets/top50_actions.png" alt="Bar chart of suggested actions in the top 50 of the queue: 43 fix CTR, 7 protect.">
+  <figcaption><b>The top of the queue is dominated by highly visible pages that almost nobody clicks.</b> These are the clearest candidates for a quick, measurable fix.</figcaption>
+</figure>
+<div class="note"><b>Never automate:</b> deleting, merging, redirecting or no-indexing pages; publishing AI rewrites without editor review; bulk title or meta changes; changes to top-3 pages without sign-off; presenting the score to clients as a guarantee of recovery.</div>
+<h3>Human review and monitoring</h3>
+<p>Before acting, an editor checks that the drop is real (not a tracking gap or a one-week dip), checks seasonality and site-wide causes, and treats the reason code as a hint. Each month: if precision@50 on the next month's outcomes falls below 0.65 for two months, if the overall decline rate moves by more than 10 points, or if input distributions shift by more than 25%, the model is reviewed and retrained. It is retrained at least quarterly.</p>
+
+<h2 id="repro"><span class="n">7</span>Reproducibility</h2>
+<p>All code runs top to bottom from the public repository: <a href="https://github.com/angadi/flyrank-saa-ml">github.com/angadi/flyrank-saa-ml</a>. Seeds are fixed (42), and the scikit-learn version is printed in the notebooks.</p>
+<ul>
+  <li>Framing: <a href="https://github.com/angadi/flyrank-saa-ml/blob/main/work/notebooks/w02_ml_task_framing.ipynb">w02_ml_task_framing.ipynb</a></li>
+  <li>Data contract (warehouse): <a href="https://github.com/angadi/flyrank-saa-ml/blob/main/work/notebooks/w03_data_contract.ipynb">w03_data_contract.ipynb</a></li>
+  <li>Baseline and signal checks: <a href="https://github.com/angadi/flyrank-saa-ml/blob/main/work/notebooks/w04_baseline_score.ipynb">w04_baseline_score.ipynb</a></li>
+  <li>Model vs baseline: <a href="https://github.com/angadi/flyrank-saa-ml/blob/main/work/notebooks/w05_model.ipynb">w05_model.ipynb</a></li>
+  <li>Validation and leakage audit: <a href="https://github.com/angadi/flyrank-saa-ml/blob/main/work/notebooks/w06_validation_audit.ipynb">w06_validation_audit.ipynb</a></li>
+  <li>Action playbook and exports: <a href="https://github.com/angadi/flyrank-saa-ml/blob/main/work/notebooks/w07_action_playbook.ipynb">w07_action_playbook.ipynb</a></li>
+</ul>
+<p>Metric receipts are committed in <code>work/outputs/*.json</code>; the queue CSV is regenerated on each run and kept out of git.</p>
+
+<h2 id="credit"><span class="n">8</span>Acknowledgments &amp; data credit</h2>
+<p>Built on the FlyRank ML Internship dataset: <a href="https://flyrank.ai">flyrank.ai</a>. Thanks to the FlyRank team for the pseudonymized data release, the starter repository and the weekly sessions that shaped this work. All client and page identifiers are pseudonymous; no private names, URLs or search queries appear in this paper.</p>
+
+<footer>
+  Claims in this paper are observed, measured or decision-support, as labelled. They are not causal. © Shankar Angadi.
+</footer>
+</main>
+</body>
+</html>
