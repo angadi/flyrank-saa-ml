@@ -1,0 +1,60 @@
+{
+  "base_rate": 0.5420666666666667,
+  "model_vs_baseline": {
+    "Random list": {
+      "precision@50": 0.5444,
+      "ROC-AUC": 0.5,
+      "avg precision": 0.5444,
+      "lost impressions in top 50": 0.0084
+    },
+    "Baseline rule": {
+      "precision@50": 0.472,
+      "ROC-AUC": 0.5192,
+      "avg precision": 0.5483,
+      "lost impressions in top 50": 0.069
+    },
+    "Logistic Regression": {
+      "precision@50": 0.816,
+      "ROC-AUC": 0.6579,
+      "avg precision": 0.6715,
+      "lost impressions in top 50": 0.0247
+    },
+    "Random Forest": {
+      "precision@50": 0.768,
+      "ROC-AUC": 0.6692,
+      "avg precision": 0.6803,
+      "lost impressions in top 50": 0.0034
+    },
+    "Gradient Boosting": {
+      "precision@50": 0.8,
+      "ROC-AUC": 0.6647,
+      "avg precision": 0.6701,
+      "lost impressions in top 50": 0.0078
+    }
+  },
+  "audit": {
+    "random split (by page)": {
+      "precision@50": 0.852,
+      "ROC-AUC": 0.713,
+      "base rate": 0.5421
+    },
+    "grouped by client (honest)": {
+      "precision@50": 0.816,
+      "ROC-AUC": 0.6579,
+      "base rate": 0.5421
+    },
+    "+ leaked 30-day columns": {
+      "precision@50": 1.0,
+      "ROC-AUC": 0.9126,
+      "base rate": 0.5421
+    },
+    "window-free features only": {
+      "precision@50": 0.552,
+      "ROC-AUC": 0.5318,
+      "base rate": 0.5421
+    }
+  },
+  "forward_window_warehouse": null,
+  "seed": 42,
+  "sklearn": "1.10.0"
+}
